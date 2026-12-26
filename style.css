@@ -13,3 +13,6 @@ header{position:relative;overflow:hidden;background:transparent;padding:48px max
 
 /* Equal weekly row heights: size both rows to the taller content / Notes circle. */
 .week-grid{grid-auto-rows:1fr;align-items:stretch}.day-card{height:100%;min-width:0}.notes-card{align-self:stretch;justify-self:stretch}
+
+/* Bounded date/time pickers, with no repeating time wheel. */
+.datetime-fields{margin:14px 0;padding:12px;border:1px solid #c9c1ad;border-radius:10px;min-width:0}.datetime-fields legend{font-size:14px;padding:0 5px}.time-columns{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-top:10px}.time-column{min-width:0}.time-column>span{display:block;font-size:12px;color:#606b7b;text-align:center;margin-bottom:4px}.time-column select{padding:4px;text-align:center;overscroll-behavior:contain;scrollbar-width:thin;border-radius:8px}.time-column option{padding:5px;text-align:center}.time-column option:checked{background:#e7d6a0;color:#263047}.time-hint{display:block;font-size:10px;letter-spacing:0;margin-top:8px;color:#606b7b}
