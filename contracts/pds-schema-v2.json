@@ -1,0 +1,80 @@
+{
+  "version": 2,
+  "timezone": "Asia/Seoul",
+  "date_rules": {
+    "date": "YYYY-MM-DD local calendar date",
+    "timestamp": "timestamptz ISO 8601",
+    "duration": "floor elapsed seconds / 60; integer minutes",
+    "overdue": "pending and due_date before Seoul today"
+  },
+  "tables": {
+    "pds_plans": {
+      "id": "uuid PK",
+      "title": "text",
+      "start_date": "date",
+      "end_date": "date",
+      "priority": "text",
+      "success_criteria": "text",
+      "estimated_minutes": "integer",
+      "created_at": "timestamptz",
+      "updated_at": "timestamptz",
+      "deleted_at": "timestamptz nullable"
+    },
+    "pds_plan_history": {
+      "id": "uuid PK",
+      "plan_id": "uuid FK pds_plans.id",
+      "snapshot": "jsonb",
+      "action": "text",
+      "recorded_at": "timestamptz"
+    },
+    "pds_tasks": {
+      "id": "uuid PK",
+      "plan_id": "uuid FK pds_plans.id",
+      "title": "text",
+      "description": "text",
+      "due_date": "date",
+      "priority": "text",
+      "tag": "text",
+      "estimated_minutes": "integer",
+      "status": "text",
+      "completion_cycle": "integer",
+      "created_at": "timestamptz",
+      "updated_at": "timestamptz",
+      "completed_at": "timestamptz nullable",
+      "deleted_at": "timestamptz nullable"
+    },
+    "pds_execution_logs": {
+      "id": "uuid PK",
+      "task_id": "uuid FK pds_tasks.id",
+      "started_at": "timestamptz",
+      "ended_at": "timestamptz",
+      "actual_minutes": "integer generated",
+      "blocked_reason": "text",
+      "memo": "text",
+      "record_type": "text",
+      "completion_cycle": "integer",
+      "idempotency_key": "uuid unique",
+      "created_at": "timestamptz"
+    },
+    "pds_reviews": {
+      "id": "uuid PK",
+      "plan_id": "uuid FK pds_plans.id",
+      "period_start": "date",
+      "period_end": "date",
+      "summary": "text",
+      "improvement": "text",
+      "next_plan_id": "uuid nullable FK pds_plans.id",
+      "created_at": "timestamptz",
+      "updated_at": "timestamptz"
+    }
+  },
+  "constraints": [
+    "unique completion task_id and completion_cycle where record_type=completion",
+    "unique idempotency_key"
+  ],
+  "review_rules": {
+    "scope": "nondeleted tasks belonging to selected plan and selected due-date period",
+    "actual": "all logs linked to scoped tasks",
+    "difference": "actual minus estimated"
+  }
+}
