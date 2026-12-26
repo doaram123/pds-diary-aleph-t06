@@ -10,3 +10,6 @@ header{position:relative;overflow:hidden;background:transparent;padding:48px max
 
 /* Transparent crescent and distinct tab views */
 .moon{background:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 0 16px #f6e6b155);overflow:visible}.moon:after{display:none;content:none}.tab-empty h2{margin-top:0}.tab-empty{margin-top:18px}#do>h2,#see>h2{color:#f4e9c9;font-weight:500;margin-top:22px}nav button:focus-visible{outline:2px solid #f4e6b7;outline-offset:3px}
+
+/* Equal weekly row heights: size both rows to the taller content / Notes circle. */
+.week-grid{grid-auto-rows:1fr;align-items:stretch}.day-card{height:100%;min-width:0}.notes-card{align-self:stretch;justify-self:stretch}
