@@ -11,14 +11,18 @@ const priorities=[["high","높음"],["medium","보통"],["low","낮음"]];
 function dateTimeFields(f,root){
  const group=el("fieldset",undefined,"datetime-fields");group.append(el("legend",f.label));
  const initial=f.value||localTime(new Date()),hour=Number(initial.slice(11,13));
- const date=el("input");date.type="date";date.name=f.name+"_date";date.required=true;date.value=initial.slice(0,10);date.setAttribute("aria-label",f.label+" 날짜");
- const row=el("div",undefined,"time-columns");
- function picker(suffix,label,options,value,size){const wrap=el("div",undefined,"time-column"),s=el("select");s.name=f.name+"_"+suffix;s.required=true;s.setAttribute("aria-label",f.label+" "+label);if(size)s.size=size;for(const [v,t] of options){const o=el("option",t);o.value=v;s.append(o);}s.value=value;wrap.append(el("span",label),s);row.append(wrap);}
- const nums=n=>Array.from({length:n},(_,i)=>{const v=String(i).padStart(2,"0");return [v,v];});
- picker("hour","시",nums(13),String(hour%12||12).padStart(2,"0"),5);
- picker("minute","분",nums(60),initial.slice(14,16),5);
- picker("period","오전 / 오후",[["am","오전"],["pm","오후"]],hour<12?"am":"pm",2);
- group.append(date,row,el("small","00시와 12시는 같은 시각으로 처리돼요 (오전: 자정 / 오후: 정오).","time-hint"));root.append(group);
+ const values={date:initial.slice(0,10),hour:String(hour%12||12).padStart(2,"0"),minute:initial.slice(14,16),period:hour<12?"am":"pm"};
+ const hidden={};for(const key of Object.keys(values)){const n=el("input");n.type="hidden";n.name=f.name+"_"+key;n.value=values[key];hidden[key]=n;group.append(n);}
+ const trigger=button("",()=>{const open=popup.hidden;root.querySelectorAll(".datetime-popup").forEach(p=>{p.hidden=true;p.previousElementSibling.setAttribute("aria-expanded","false");});popup.hidden=!open;trigger.setAttribute("aria-expanded",String(open));if(open)centerWheels();},"datetime-trigger");trigger.setAttribute("aria-expanded","false");
+ const popup=el("div",undefined,"datetime-popup");popup.hidden=true;group.append(trigger,popup);
+ const cal=el("div",undefined,"datetime-calendar"),row=el("div",undefined,"time-columns");popup.append(cal,row);
+ let month=values.date.slice(0,7)+"-01";
+ const dateObj=s=>new Date(s+"T00:00:00Z"),pad=n=>String(n).padStart(2,"0"),keyDate=d=>d.toISOString().slice(0,10);
+ function update(){for(const k of Object.keys(values))hidden[k].value=values[k];trigger.textContent=values.date+" "+(values.period==="am"?"오전":"오후")+" "+values.hour+":"+values.minute+"   ▾";}
+ function drawCalendar(){cal.replaceChildren();const d=dateObj(month),head=el("div",undefined,"calendar-head");const move=n=>{const next=dateObj(month);next.setUTCMonth(next.getUTCMonth()+n);month=keyDate(next);drawCalendar();};head.append(el("strong",d.getUTCFullYear()+"년 "+(d.getUTCMonth()+1)+"월"),button("‹",()=>move(-1),"calendar-arrow"),button("›",()=>move(1),"calendar-arrow"));cal.append(head);const days=el("div",undefined,"calendar-days");for(const x of ["일","월","화","수","목","금","토"])days.append(el("span",x,"calendar-weekday"));const start=dateObj(month);start.setUTCDate(1-start.getUTCDay());for(let i=0;i<42;i++){const dt=new Date(start);dt.setUTCDate(start.getUTCDate()+i);const k=keyDate(dt),btn=button(String(dt.getUTCDate()),()=>{values.date=k;month=k.slice(0,7)+"-01";update();drawCalendar();},"calendar-day");if(k.slice(0,7)!==month.slice(0,7))btn.classList.add("outside");if(k===values.date)btn.classList.add("chosen");if(k===today())btn.classList.add("today");btn.setAttribute("aria-label",k);btn.setAttribute("aria-pressed",String(k===values.date));days.append(btn);}cal.append(days);const foot=el("div",undefined,"calendar-foot");foot.append(button("오늘",()=>{values.date=today();month=values.date.slice(0,7)+"-01";update();drawCalendar();}),button("확인",()=>{popup.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus();}));cal.append(foot);}
+ const wheels=[];function picker(key,label,options){const wrap=el("div",undefined,"time-column"),list=el("div",undefined,"time-wheel");list.setAttribute("role","group");list.setAttribute("aria-label",f.label+" "+label);wrap.append(el("span",label),list);for(const [v,t] of options){const opt=button(t,()=>{values[key]=v;update();mark();},"time-option");opt.dataset.value=v;list.append(opt);}function mark(){for(const opt of list.children){const chosen=opt.dataset.value===values[key];opt.classList.toggle("chosen",chosen);opt.setAttribute("aria-pressed",String(chosen));}}mark();wheels.push({list,key});row.append(wrap);}
+ function centerWheels(){for(const {list,key} of wheels){const opt=Array.from(list.children).find(n=>n.dataset.value===values[key]);if(opt)list.scrollTop=opt.offsetTop-list.offsetTop-(list.clientHeight-opt.offsetHeight)/2;}}
+ const nums=n=>Array.from({length:n},(_,i)=>[pad(i),pad(i)]);picker("hour","시",nums(13));picker("minute","분",nums(60));picker("period","오전 / 오후",[["am","오전"],["pm","오후"]]);drawCalendar();update();root.append(group);
 }
 function readDateTime(data,name){const h=Number(data[name+"_hour"])%12+(data[name+"_period"]==="pm"?12:0),date=data[name+"_date"],minute=data[name+"_minute"];for(const k of ["hour","minute","period","date"])delete data[name+"_"+k];return iso(date+"T"+String(h).padStart(2,"0")+":"+minute);}
 
