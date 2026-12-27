@@ -14,5 +14,5 @@ root.append(node("p","완료 합계: "+ds.reduce((s,d)=>s+d.completed,0)+"개 ·
 if(n===2&&!o.rule_change){root.append(btn("계획 규칙 1회 변경 (5 → 3)",async()=>{const reason=prompt("변경 이유를 입력하세요.");if(reason?.trim())render(await req({action:"change",reason}));}));return;}
 if(n<5){const expected=new Date(Date.parse(o.start_date)+n*86400000).toISOString().slice(0,10);root.append(node("p","다음 기록 날짜: "+expected+" · 실제 활동 완료 후 기록하세요."));const b=btn("오늘의 "+(n+1)+"일차 기록 확정",async()=>{if(confirm("오늘 완료한 할 일의 수를 확정할까요? 이후 수정할 수 없습니다."))render(await req({action:"day"}));});b.disabled=today()!==expected;root.append(b);}
 }
-export async function refreshObservation(){try{render(await req());}catch(e){root.replaceChildren(node("p","관찰 기록 조회 실패: "+e.message));}}
-refreshObservation();
+export async function refreshObservation(){try{render(await req());}catch(e){root.replaceChildren(node("p","관찰 기록 조회 실패: "+e.message),btn("다시 시도",refreshObservation));throw e;}}
+export const initialObservation=refreshObservation();
