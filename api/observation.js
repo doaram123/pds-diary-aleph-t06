@@ -1,0 +1,2 @@
+import {current,protect,bodyOf,db,fail,HttpError} from "../lib/auth.js";
+export default async function handler(req,res){try{protect(req,res);const {user_id}=await current(req);if(!["GET","POST"].includes(req.method))throw new HttpError(405,"허용되지 않은 요청");const b=req.method==="GET"?{action:"get"}:bodyOf(req);if(!["get","start","day","change"].includes(b.action))throw new HttpError(400,"지원하지 않는 요청");return res.json(await db("rpc/t07_observe","POST",{p_user:user_id,p_action:b.action,p_reason:typeof b.reason==="string"?b.reason:null}));}catch(e){return fail(res,e);}}
