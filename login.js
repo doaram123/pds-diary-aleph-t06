@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 let loaded=false;
 async function auth(body){const r=await fetch("/api/auth",body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"서버 오류");return d;}
-async function show(u){$("#account-name").textContent=u.username+" 님 · "+new Date(u.expires_at).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+"까지";$("#session-loading").hidden=true;$("#auth-panel").hidden=true;$("#private-diary").hidden=false;if(!loaded){loaded=true;await import("/app.js");}}
+async function show(u){$("#account-name").textContent=u.username+" 님 · "+new Date(u.expires_at).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+"까지";$("#session-loading").hidden=true;$("#auth-panel").hidden=true;$("#private-diary").hidden=false;if(!loaded){loaded=true;await import("/app.js");await import("/observation.js");}}
 async function submit(action){const f=$("#auth-form");if(!f.reportValidity())return;const buttons=f.querySelectorAll("button");buttons.forEach(b=>b.disabled=true);try{const data=Object.fromEntries(new FormData(f));const u=await auth({...data,action});f.reset();sessionStorage.removeItem("pds-diary-view-v1");await show(u);}catch(e){$("#auth-message").textContent=e.message;}finally{buttons.forEach(b=>b.disabled=false);}}
 $("#auth-form").onsubmit=e=>{e.preventDefault();submit("login")};
 $("#register").onclick=()=>submit("register");
